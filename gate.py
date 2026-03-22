@@ -1,8 +1,8 @@
 import uuid
 
-from enums import GateType
+from enums import GateType, PaymentMode
 from parking_floor import ParkingFloor
-from payment_strategies import PaymentStrategy
+from payment_processor import PaymentProcessor
 from pricing_strategies import PricingStrategy
 from ticket import Ticket
 from vehicle import Vehicle
@@ -34,16 +34,16 @@ class OutGate(Gate):
         super().__init__(gate_id,GateType.OUT)
 
     
-    def process_exit(self, ticket:Ticket,pricing_strategy:PricingStrategy, payment_strategy:PaymentStrategy):
+    def process_exit(self, ticket: Ticket, pricing_strategy: PricingStrategy, payment_processor: PaymentProcessor, payment_mode: PaymentMode):
         ticket.close_ticket()
 
         duration = ticket.get_duration()
         amount = pricing_strategy.calculate_price(duration)
-        payment_result = payment_strategy.pay(amount)
+        payment_result = payment_processor.process(amount, payment_mode)
         ticket.spot.remove_vehicle(ticket.vehicle)
         return {
-            "amount":amount,
-            "payment":payment_result,
-            "duration":duration,
+            "amount": amount,
+            "payment": payment_result,
+            "duration": duration,
         }
 
